@@ -1,5 +1,7 @@
 # Viva Preparation
 
+For both group members: **Saad Hussain Hashmi** (70154663) and **Sadia Alla Dita** (70154570).
+
 ## 1. The project in simple words (30 seconds)
 
 > My instructor's project runs three websites ("sites") on Kubernetes, deployed with Ansible

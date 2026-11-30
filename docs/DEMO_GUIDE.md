@@ -1,5 +1,8 @@
 # Demonstration Guide (about 15 minutes)
 
+Presenters: **Saad Hussain Hashmi** and **Sadia Alla Dita**. A simple split: one person runs the
+commands (terminal 3), the other explains what appears on the dashboard and in the emails.
+
 Goal: show the full sequence
 **running normally → controlled failure → detection → automatic recovery → healthy again →
 email → dashboard and logs.**

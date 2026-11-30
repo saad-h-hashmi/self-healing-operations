@@ -102,9 +102,9 @@ def slide(bg=WHITE, notes=""):
 
 
 @slide(bg=NAVY, notes="""
-Assalam o Alaikum. My project is Self-Healing Operations. I extended my instructor's
-multi-site platform so that it repairs itself when something breaks, and sends an email to the
-administrator about every problem.
+Assalam o Alaikum. We are Saad Hussain Hashmi and Sadia Alla Dita. Our project is Self-Healing
+Operations. We extended our instructor's multi-site platform so that it repairs itself when
+something breaks, and sends an email to the administrator about every problem.
 """)
 def s_title():
     els = []
@@ -114,13 +114,14 @@ def s_title():
         text(0.8, 1.85, 11.5, 1.2, "Self-Healing Operations", size=54, color=WHITE, bold=True, top=True),
         text(0.8, 3.05, 11.0, 1.0, "Automatic failure detection, recovery and email alerts "
              "for a multi-site Kubernetes platform", size=22, color=ICE, top=True),
-        box(0.8, 4.55, 5.6, 1.85, fill="1E3350", top=True),
-        text(1.0, 4.65, 5.3, 1.7, [[B("Saad Hussain Hashmi", WHITE, 20)],
+        box(0.8, 4.3, 6.1, 2.45, fill="1E3350", top=True),
+        text(1.0, 4.4, 5.8, 2.25, [[B("Saad Hussain Hashmi", WHITE, 19), R("  70154663", ICE, 14)],
+                                   [B("Sadia Alla Dita", WHITE, 19), R("  70154570", ICE, 14)],
                                    [R("System and Network Administration (SNA)", ICE)],
                                    [R("Instructor: Ms. Sana", ICE)],
                                    [R("University of Lahore · Department of Technology", ICE)]],
              size=16, anchor="m"),
-        text(7.0, 5.55, 5.6, 0.8, [[R("github.com/saad-h-hashmi/", ICE)],
+        text(7.2, 5.95, 5.4, 0.8, [[R("github.com/saad-h-hashmi/", ICE)],
                                    [B("self-healing-operations", WHITE)]],
              size=16, align="r", anchor="b", top=True),
     ]
@@ -595,9 +596,11 @@ def s_end():
         els += [box(x, 4.15, 2.75, 1.4, fill="1E3350"),
                 text(x + 0.2, 4.25, 2.35, 0.6, head, size=22, color="7EE2C6", bold=True),
                 text(x + 0.2, 4.85, 2.35, 0.6, sub, size=14, color=WHITE)]
-    els += [text(0.8, 6.0, 11.7, 0.7, [[R("Code, documentation and test evidence:  ", ICE),
+    els += [text(0.8, 5.9, 11.7, 0.5, [[R("Code, documentation and test evidence:  ", ICE),
                                         B("github.com/saad-h-hashmi/self-healing-operations", WHITE)]],
-                 size=17, top=True)]
+                 size=17, top=True),
+            text(0.8, 6.5, 11.7, 0.45, "Saad Hussain Hashmi (70154663)  ·  Sadia Alla Dita (70154570)  ·  "
+                 "University of Lahore", size=14, color=ICE, top=True)]
     return els
 
 
@@ -701,7 +704,7 @@ def build_pptx():
     prs = Presentation()
     prs.slide_width, prs.slide_height = Inches(W), Inches(H)
     prs.core_properties.title = "Self-Healing Operations"
-    prs.core_properties.author = "Saad Hussain Hashmi"
+    prs.core_properties.author = "Saad Hussain Hashmi; Sadia Alla Dita"
     prs.core_properties.subject = "SNA project: self-healing and email alerting for a multi-site K3s platform"
     blank = prs.slide_layouts[6]
     for si, sd in enumerate(SLIDES, 1):

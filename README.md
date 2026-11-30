@@ -8,6 +8,15 @@ self-healing and email alerting**.
 
 > 📘 **New here? Start with [docs/PROJECT_EXPLAINED.md](docs/PROJECT_EXPLAINED.md)**: the whole project explained in simple words, with a presentation outline.
 
+## Project team
+
+Group project, University of Lahore, Department of Technology. Instructor: Ms. Sana.
+
+| Name | Registration number | GitHub |
+|---|---|---|
+| Saad Hussain Hashmi | 70154663 | [@saad-h-hashmi](https://github.com/saad-h-hashmi) |
+| Sadia Alla Dita | 70154570 | [@SadiaAllah-ditta](https://github.com/SadiaAllah-ditta) |
+
 ## Problem statement
 
 > *"System mein kharabi ho to usko automatically theek kare aur notification mujhe mile jo bhi issue ho."*
@@ -145,4 +154,5 @@ Based on [SanaMusarat56/multi-site-platform](https://github.com/SanaMusarat56/mu
 by the course instructor (original files: `kubernetes/site-a.yaml`, `kubernetes/site-b.yaml`,
 `ansible/deploy.yml`, `ansible/inventory.ini`, `terraform/main.tf`). The original repository has
 no licence file; its content is used here for the course assignment. The self-healing extension was
-developed by Saad Hussain Hashmi ([@saad-h-hashmi](https://github.com/saad-h-hashmi)).
+developed by the group members Saad Hussain Hashmi ([@saad-h-hashmi](https://github.com/saad-h-hashmi))
+and Sadia Alla Dita ([@SadiaAllah-ditta](https://github.com/SadiaAllah-ditta)).

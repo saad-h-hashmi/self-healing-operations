@@ -1,5 +1,8 @@
 # The Whole Project, Explained Simply
 
+**Group members:** Saad Hussain Hashmi (70154663) and Sadia Alla Dita (70154570) · University of Lahore,
+Department of Technology · Instructor: Ms. Sana
+
 This guide explains the complete project in plain language, from the first idea to the
 final tests. Read it from top to bottom once, and you will be able to explain and present
 every part of the project. Technical words are explained the first time they appear, and
@@ -729,7 +732,7 @@ demo (`docs/DEMO_GUIDE.md`).
 
 | # | Slide title | What to show | What to say (simple) |
 |---|---|---|---|
-| 1 | **Self-Healing Operations** | title, your name, course, instructor | "My project makes our multi-site platform repair itself and send emails." |
+| 1 | **Self-Healing Operations** | title, both group members, course, instructor | "Our project makes the multi-site platform repair itself and send emails." |
 | 2 | **The problem** | the Urdu task + translation | "If something breaks, fix it automatically and tell the admin." |
 | 3 | **Starting point** | the 5 original files (section 4) | "Three sites on Kubernetes, made by Ansible and Terraform." |
 | 4 | **The gap (baseline test)** | broken page returned error 403, but the pod still said "Running" | "Kubernetes did not notice; it would stay broken forever, and nobody was told." |

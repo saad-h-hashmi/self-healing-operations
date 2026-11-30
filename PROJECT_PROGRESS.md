@@ -4,6 +4,9 @@ Extension of the instructor-assigned repository
 [SanaMusarat56/multi-site-platform](https://github.com/SanaMusarat56/multi-site-platform)
 (commit `90d278c`). Last updated: 30 November 2026.
 
+**Group:** Saad Hussain Hashmi (70154663) and Sadia Alla Dita (70154570) · University of Lahore,
+Department of Technology · Instructor: Ms. Sana
+
 ## Phases
 
 | Phase | Status | Result |
