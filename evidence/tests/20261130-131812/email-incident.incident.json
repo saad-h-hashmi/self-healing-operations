@@ -1,0 +1,72 @@
+{
+  "id": "INC-20261130-0024",
+  "site": "site-b",
+  "namespace": "site-b",
+  "component": "Deployment site-b/web",
+  "type": "REPLICAS_SCALED_DOWN",
+  "key": "REPLICAS_SCALED_DOWN",
+  "severity": "warning",
+  "description": "The Deployment runs fewer replicas than the declared desired number",
+  "details": "spec.replicas=0, desired=2",
+  "source": "health check",
+  "status": "RECOVERED",
+  "auto_healed": false,
+  "detected_at": 1796066314.0974271,
+  "updated_at": 1796066319.0486712,
+  "resolved_at": 1796066319.0486538,
+  "recovery_seconds": 5.0,
+  "plan": [
+    "scale_to_desired",
+    "reapply_manifest"
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "action": "scale_to_desired",
+      "description": "Scale the Deployment back to its desired replica count",
+      "started_at": 1796066314.0993624,
+      "finished_at": 1796066319.048643,
+      "result": "success",
+      "message": "scaled site-b/web from 0 to 2 replicas"
+    }
+  ],
+  "max_attempts": 3,
+  "next_action_at": 1796066314.0974271,
+  "verify_deadline": 1796066374.0993624,
+  "notifications": [
+    {
+      "at": 1796066314.0980897,
+      "kind": "failure_detected",
+      "result": "queued"
+    },
+    {
+      "at": 1796066314.6951349,
+      "kind": "recovery_initiated",
+      "result": "queued"
+    },
+    {
+      "at": 1796066319.049342,
+      "kind": "recovery_successful",
+      "result": "queued"
+    }
+  ],
+  "timeline": [
+    {
+      "at": 1796066314.0975084,
+      "event": "failure detected: The Deployment runs fewer replicas than the declared desired number (spec.replicas=0, desired=2)"
+    },
+    {
+      "at": 1796066314.0986545,
+      "event": "recovery plan: scale_to_desired -> reapply_manifest"
+    },
+    {
+      "at": 1796066314.6539605,
+      "event": "attempt 1/3: scaled site-b/web from 0 to 2 replicas"
+    },
+    {
+      "at": 1796066319.0486712,
+      "event": "recovery verified: scale_to_desired succeeded (after 5.0 s)"
+    }
+  ],
+  "plan_pos": 1
+}

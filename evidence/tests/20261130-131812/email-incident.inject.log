@@ -1,0 +1,3 @@
+[1m[13:18:12] Scaling site-b/web to 0 replicas[0m
+deployment.apps/web scaled
+[1m[13:18:13] Done. Watch the dashboard (make dashboard) or: make incidents[0m

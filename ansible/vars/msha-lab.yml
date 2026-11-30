@@ -5,3 +5,5 @@ lab_kubeconfig: "{{ lookup('env', 'KUBECONFIG') | default(lookup('env', 'HOME') 
 kubectl_cmd: [kubectl, --kubeconfig, "{{ lab_kubeconfig }}"]
 terraform_kubeconfig: "{{ lab_kubeconfig }}"
 use_become: false
+# Use the system Python explicitly (silences Ansible's interpreter-discovery warning).
+ansible_python_interpreter: /usr/bin/python3
