@@ -6,6 +6,8 @@ This repository extends the instructor-provided
 (three sites on K3s, deployed with Ansible and Terraform) with **automatic failure detection,
 self-healing and email alerting**.
 
+> 📘 **New here? Start with [docs/PROJECT_EXPLAINED.md](docs/PROJECT_EXPLAINED.md)**: the whole project explained in simple words, with a presentation outline.
+
 ## Problem statement
 
 > *"System mein kharabi ho to usko automatically theek kare aur notification mujhe mile jo bhi issue ho."*
@@ -135,7 +137,7 @@ Guide: [docs/TESTING_GUIDE.md](docs/TESTING_GUIDE.md). Results with measured tim
 | Design | [Architecture](docs/ARCHITECTURE.md) · [Self-healing](docs/SELF_HEALING.md) · [Email](docs/EMAIL_NOTIFICATIONS.md) |
 | Operate | [Installation](docs/INSTALLATION_GUIDE.md) · [Testing guide](docs/TESTING_GUIDE.md) |
 | Results | [Baseline report](docs/BASELINE_REPORT.md) · [Test report](docs/TEST_REPORT.md) · [Progress](PROJECT_PROGRESS.md) |
-| Present | [Demo guide](docs/DEMO_GUIDE.md) · [Viva preparation](docs/VIVA_PREPARATION.md) |
+| Present | [**Project explained simply**](docs/PROJECT_EXPLAINED.md) · [Demo guide](docs/DEMO_GUIDE.md) · [Viva preparation](docs/VIVA_PREPARATION.md) |
 
 ## Attribution
 
