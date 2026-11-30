@@ -1,0 +1,6 @@
+[1m[11:14:58] Creating ResourceQuota 'block-pods' in site-c (no new pods allowed)[0m
+resourcequota/block-pods created
+[1m[11:14:58] Deleting pod/web-77669457b-vgqfk: Kubernetes cannot replace it while the quota exists[0m
+pod "web-77669457b-vgqfk" deleted from site-c namespace
+[33mRemember to run: /home/saad/SNA-Self-Healing/multi-site-platform/scripts/simulate-failure.sh unblock site-c[0m
+[1m[11:14:58] Done. Watch the dashboard (make dashboard) or: make incidents[0m

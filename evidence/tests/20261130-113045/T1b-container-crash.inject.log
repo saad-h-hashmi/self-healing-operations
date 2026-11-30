@@ -1,0 +1,2 @@
+[1m[11:31:09] Killing the nginx process (PID 1) in pod/web-7497bf44cf-4csdp (site-b)[0m
+[1m[11:31:10] Done. Watch the dashboard (make dashboard) or: make incidents[0m

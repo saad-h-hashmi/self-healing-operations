@@ -1,0 +1,76 @@
+{
+  "id": "INC-20261130-0010",
+  "site": "site-b",
+  "namespace": "site-b",
+  "component": "Deployment site-b/web",
+  "type": "REPLICAS_SCALED_DOWN",
+  "key": "REPLICAS_SCALED_DOWN",
+  "severity": "warning",
+  "description": "The Deployment runs fewer replicas than the declared desired number",
+  "details": "spec.replicas=0, desired=2",
+  "source": "health check",
+  "status": "RECOVERED",
+  "auto_healed": false,
+  "detected_at": 1796058822.4913082,
+  "updated_at": 1796058832.1054504,
+  "resolved_at": 1796058832.105438,
+  "recovery_seconds": 9.6,
+  "plan": [
+    "scale_to_desired",
+    "reapply_manifest"
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "action": "scale_to_desired",
+      "description": "Scale the Deployment back to its desired replica count",
+      "started_at": 1796058822.4918635,
+      "finished_at": 1796058832.105434,
+      "result": "success",
+      "message": "scaled site-b/web from 0 to 2 replicas"
+    }
+  ],
+  "max_attempts": 3,
+  "next_action_at": 1796058822.4913082,
+  "verify_deadline": 1796058882.4918635,
+  "notifications": [
+    {
+      "at": 1796058822.491808,
+      "kind": "failure_detected",
+      "result": "not sent (SMTP not configured)"
+    },
+    {
+      "at": 1796058822.5265825,
+      "kind": "recovery_initiated",
+      "result": "not sent (SMTP not configured)"
+    },
+    {
+      "at": 1796058832.106483,
+      "kind": "recovery_successful",
+      "result": "not sent (SMTP not configured)"
+    }
+  ],
+  "timeline": [
+    {
+      "at": 1796058822.4913592,
+      "event": "failure detected: The Deployment runs fewer replicas than the declared desired number (spec.replicas=0, desired=2)"
+    },
+    {
+      "at": 1796058822.4918184,
+      "event": "recovery plan: scale_to_desired -> reapply_manifest"
+    },
+    {
+      "at": 1796058822.5249815,
+      "event": "attempt 1/3: scaled site-b/web from 0 to 2 replicas"
+    },
+    {
+      "at": 1796058831.8295732,
+      "event": "Prometheus alert SiteDeploymentScaledDown firing: site-b is scaled down to 0 replica(s) (desired 2)"
+    },
+    {
+      "at": 1796058832.1054504,
+      "event": "recovery verified: scale_to_desired succeeded (after 9.6 s)"
+    }
+  ],
+  "plan_pos": 1
+}

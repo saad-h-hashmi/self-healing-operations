@@ -1,0 +1,15 @@
+# 2026-11-30T10:08:30-06:00 terraform (unmodified main.tf)
+
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+Success! The configuration is valid.
+
+
+'config_path' refers to an invalid path: "/etc/rancher/k3s/k3s.yaml": stat
+/etc/rancher/k3s/k3s.yaml: no such file or directory
+
+─────────────────────────────────────────────────────────────────────────────
+
+Note: You didn't use the -out option to save this plan, so Terraform can't
+guarantee to take exactly these actions if you run "terraform apply" now.

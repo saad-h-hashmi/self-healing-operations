@@ -1,0 +1,3 @@
+[1m[11:32:50] Deleting Deployment site-b/web[0m
+deployment.apps "web" deleted from site-b namespace
+[1m[11:32:50] Done. Watch the dashboard (make dashboard) or: make incidents[0m

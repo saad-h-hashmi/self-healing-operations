@@ -1,0 +1,19 @@
+Network
+  [ OK ] router-a up, WireGuard peers with recent handshake: 2/2
+  [ OK ] router-b up, WireGuard peers with recent handshake: 2/2
+  [ OK ] router-c up, WireGuard peers with recent handshake: 2/2
+  [ OK ] dns running
+  [ OK ] registry running
+  [ OK ] edge running
+Kubernetes
+  [ OK ] API ready (through the edge load balancer)
+  [ OK ] nodes Ready: 6/6
+  [ OK ] etcd members healthy: 3/3 (leader: site-c-server)
+Application
+  [ OK ] SitePulse replicas available: 3/3
+  [ OK ] replicas run in: site-a site-b
+  [ OK ] app reachable at http://127.0.0.1:8080 (served by sitepulse-57fc88b8b9-cq5pm on site-b-agent)
+  [ OK ] Redis counter reachable (visits: 252)
+  [ OK ] Prometheus ready at http://127.0.0.1:9090
+
+Platform HEALTHY

@@ -1,0 +1,3 @@
+[1m[11:12:10] Deleting pod/web-6896568656-mv7vq in site-a[0m
+pod "web-6896568656-mv7vq" deleted from site-a namespace
+[1m[11:12:10] Done. Watch the dashboard (make dashboard) or: make incidents[0m

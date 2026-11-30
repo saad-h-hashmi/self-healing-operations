@@ -1,0 +1,11 @@
+[
+  {
+    "test": "T1-pod-kill",
+    "objective": "Application pod terminated",
+    "result": "PASS",
+    "detection_seconds": "7.7",
+    "recovery_seconds": "29.6",
+    "incident": "INC-20261130-0004",
+    "notes": "POD_REPLACED -> RECOVERED; actions: Kubernetes (automatic); site HTTP 200"
+  }
+]

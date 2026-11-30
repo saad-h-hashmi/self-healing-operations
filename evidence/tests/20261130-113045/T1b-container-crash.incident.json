@@ -1,0 +1,49 @@
+{
+  "id": "INC-20261130-0017",
+  "site": "site-b",
+  "namespace": "site-b",
+  "component": "Deployment site-b/web",
+  "type": "CONTAINER_RESTARTED",
+  "key": "CONTAINER_RESTARTED",
+  "severity": "warning",
+  "description": "A container crashed or failed its liveness check and was restarted",
+  "details": "web-7497bf44cf-4csdp: restarts 0 -> 1",
+  "source": "health check",
+  "status": "RECOVERED",
+  "auto_healed": true,
+  "detected_at": 1796059879.3712773,
+  "updated_at": 1796059879.373055,
+  "resolved_at": 1796059879.3730273,
+  "recovery_seconds": 0.0,
+  "plan": [],
+  "attempts": [],
+  "max_attempts": 3,
+  "next_action_at": 1796059879.3712773,
+  "verify_deadline": 1796059939.3712769,
+  "notifications": [
+    {
+      "at": 1796059879.372735,
+      "kind": "failure_detected",
+      "result": "not sent (SMTP not configured)"
+    },
+    {
+      "at": 1796059879.3733265,
+      "kind": "restored",
+      "result": "not sent (SMTP not configured)"
+    }
+  ],
+  "timeline": [
+    {
+      "at": 1796059879.3713229,
+      "event": "failure detected: A container crashed or failed its liveness check and was restarted (web-7497bf44cf-4csdp: restarts 0 -> 1)"
+    },
+    {
+      "at": 1796059879.3727472,
+      "event": "Kubernetes is repairing this automatically; verifying the site"
+    },
+    {
+      "at": 1796059879.373055,
+      "event": "verified healthy: recovered by Kubernetes (after 0.0 s)"
+    }
+  ]
+}

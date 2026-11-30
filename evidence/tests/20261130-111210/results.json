@@ -1,0 +1,74 @@
+[
+  {
+    "test": "T1-pod-kill",
+    "objective": "Application pod terminated",
+    "result": "PASS",
+    "detection_seconds": "6.4",
+    "recovery_seconds": "24.3",
+    "incident": "INC-20261130-0006",
+    "notes": "POD_REPLACED -> RECOVERED; actions: Kubernetes (automatic); site HTTP 200"
+  },
+  {
+    "test": "T1b-container-crash",
+    "objective": "Application container crashes",
+    "result": "PASS",
+    "detection_seconds": "7.7",
+    "recovery_seconds": "7.7",
+    "incident": "INC-20261130-0008",
+    "notes": "CONTAINER_RESTARTED -> RECOVERED; actions: Kubernetes (automatic); site HTTP 200"
+  },
+  {
+    "test": "T2-service-failure",
+    "objective": "Application service failure (Service deleted)",
+    "result": "PASS",
+    "detection_seconds": "19.4",
+    "recovery_seconds": "22.8",
+    "incident": "INC-20261130-0009",
+    "notes": "SERVICE_MISSING -> RECOVERED; actions: reapply_manifest=success; site HTTP 200"
+  },
+  {
+    "test": "T3-replica-shortage",
+    "objective": "Replica shortage (scaled to 0)",
+    "result": "PASS",
+    "detection_seconds": "25.5",
+    "recovery_seconds": "35.1",
+    "incident": "INC-20261130-0010",
+    "notes": "REPLICAS_SCALED_DOWN -> RECOVERED; actions: scale_to_desired=success; site HTTP 200"
+  },
+  {
+    "test": "T4-health-failure",
+    "objective": "Application health check failure",
+    "result": "PASS",
+    "detection_seconds": "26.9",
+    "recovery_seconds": "31.4",
+    "incident": "INC-20261130-0011",
+    "notes": "POD_NOT_READY -> RECOVERED; actions: delete_unhealthy_pods=success; site HTTP 200"
+  },
+  {
+    "test": "T4b-deployment-deleted",
+    "objective": "Application workload deleted",
+    "result": "PASS",
+    "detection_seconds": "24.8",
+    "recovery_seconds": "28.4",
+    "incident": "INC-20261130-0012",
+    "notes": "DEPLOYMENT_MISSING -> RECOVERED; actions: reapply_manifest=success; site HTTP 200"
+  },
+  {
+    "test": "email",
+    "objective": "Email notification for a controlled incident",
+    "result": "SKIP",
+    "detection_seconds": "",
+    "recovery_seconds": "",
+    "incident": "",
+    "notes": "SMTP awaiting configuration (.env not filled in)"
+  },
+  {
+    "test": "blocked",
+    "objective": "Blocked recovery: retry limit, no loop, critical notification",
+    "result": "PASS",
+    "detection_seconds": "",
+    "recovery_seconds": "",
+    "incident": "INC-20261130-0013",
+    "notes": "attempts=1 (max 3); reason: all approved actions tried or not applicable (delete_unhealthy_pods, rollout_restart) without success; actions during 90 s after escalation: 0; manual_intervention notifications: 1; after unblock: RESOLVED"
+  }
+]

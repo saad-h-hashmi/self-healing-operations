@@ -1,0 +1,20 @@
+[
+  {
+    "test": "email-incident",
+    "objective": "Incident that produces emails",
+    "result": "PASS",
+    "detection_seconds": "21.7",
+    "recovery_seconds": "29.8",
+    "incident": "INC-20261130-0023",
+    "notes": "REPLICAS_SCALED_DOWN -> RECOVERED; actions: scale_to_desired=success; site HTTP 200"
+  },
+  {
+    "test": "email",
+    "objective": "Email notification for a controlled incident",
+    "result": "PASS",
+    "detection_seconds": "",
+    "recovery_seconds": "",
+    "incident": "",
+    "notes": "3 email(s) accepted by the SMTP server (failed: 0). Delivery to the inbox must be confirmed by the recipient."
+  }
+]

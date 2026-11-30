@@ -1,0 +1,75 @@
+
+PLAY [Deploy Multi Site Platform] **********************************************
+
+TASK [Deploy Site A] ***********************************************************
+[WARNING]: Host 'localhost' is using the discovered Python interpreter at '/usr/bin/python3.14', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.20/reference_appendices/interpreter_discovery.html for more information.
+changed: [localhost]
+
+TASK [Deploy Site B] ***********************************************************
+changed: [localhost]
+
+TASK [terraform init] **********************************************************
+ok: [localhost]
+
+TASK [terraform apply] *********************************************************
+changed: [localhost]
+
+TASK [Wait until every site is available] **************************************
+ok: [localhost] => (item=site-a)
+ok: [localhost] => (item=site-b)
+ok: [localhost] => (item=site-c)
+
+PLAY [Deploy self-healing operations] ******************************************
+
+TASK [Create the build directory (git-ignored, private)] ***********************
+changed: [localhost]
+
+TASK [Check for the .env file] *************************************************
+ok: [localhost]
+
+TASK [Read SMTP settings from .env] ********************************************
+ok: [localhost]
+
+TASK [Decide whether email is configured] **************************************
+ok: [localhost]
+
+TASK [Report email status] *****************************************************
+ok: [localhost] => {
+    "msg": "Email notifications: AWAITING CONFIGURATION (copy .env.example to .env and fill it in)"
+}
+
+TASK [Build the list of managed sites (desired state = the project manifests)] ***
+changed: [localhost]
+
+TASK [Render the Alertmanager configuration] ***********************************
+changed: [localhost]
+
+TASK [Create the self-healing namespace] ***************************************
+changed: [localhost]
+
+TASK [Render Secrets and ConfigMaps (dry run, output kept out of the log)] *****
+ok: [localhost] => (item=(censored due to no_log))
+ok: [localhost] => (item=(censored due to no_log))
+ok: [localhost] => (item=(censored due to no_log))
+
+TASK [Apply Secrets and ConfigMaps] ********************************************
+changed: [localhost] => (item=(censored due to no_log))
+changed: [localhost] => (item=(censored due to no_log))
+changed: [localhost] => (item=(censored due to no_log))
+
+TASK [Apply the self-healing stack (kustomize)] ********************************
+changed: [localhost]
+
+TASK [Restart pods whose Secret/ConfigMap changed] *****************************
+changed: [localhost] => (item=selfheal-controller)
+changed: [localhost] => (item=alertmanager)
+
+TASK [Wait for the self-healing stack] *****************************************
+ok: [localhost] => (item=blackbox)
+ok: [localhost] => (item=alertmanager)
+ok: [localhost] => (item=prometheus)
+ok: [localhost] => (item=selfheal-controller)
+
+PLAY RECAP *********************************************************************
+localhost                  : ok=18   changed=10   unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+

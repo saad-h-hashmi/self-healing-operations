@@ -1,0 +1,27 @@
+Subject: [WARNING] COMPONENT RESTORED TO HEALTHY: site-c REPLICAS_UNAVAILABLE (INC-20261130-0013)
+
+Project                          : SNA Multi-Site Platform: Self-Healing Operations
+Incident ID                      : INC-20261130-0013
+Notification                     : COMPONENT RESTORED TO HEALTHY
+Date and time                    : 2026-11-30 11:19:55 CST
+First detected                   : 2026-11-30 11:15:37 CST
+Affected site                    : site-c
+Affected component               : Deployment site-c/web
+Failure                          : REPLICAS_UNAVAILABLE: Fewer replicas are available than desired
+Severity                         : WARNING
+Detection details                : available=1, desired=2; Kubernetes reports: pods "web-77669457b-4gw9c" is forbidden: exceeded quota: block-pods, requested: pods=1, used: pods=2, limited: pods=0 (source: health check)
+Recovery action                  : Attempt 1/3: rollout_restart - rolling restart of site-c/web started; still unhealthy after 60 s
+Recovery result                  : failed
+Incident status                  : RESOLVED
+Current health status            : site-c: HEALTHY - 2/2 replicas available, HTTP 200
+Recommended administrator action : No action needed.
+
+Timeline:
+  11:15:37  failure detected: Fewer replicas are available than desired (available=1, desired=2; Kubernetes reports: pods "web-77669457b-4gw9c" is forbidden: exceeded quota: block-pods, requested: pods=1, used: pods=2, limited: pods=0)
+  11:15:37  recovery plan: delete_unhealthy_pods -> rollout_restart
+  11:15:37  skipped delete_unhealthy_pods: there are no unhealthy pods
+  11:15:37  attempt 1/3: rolling restart of site-c/web started
+  11:16:11  Prometheus alert SiteReplicasUnavailable firing: site-c has fewer available replicas than desired
+  11:16:38  attempt 1 (rollout_restart) did not restore health
+  11:16:54  automatic recovery stopped: all approved actions tried or not applicable (delete_unhealthy_pods, rollout_restart) without success; administrator notified
+  11:19:55  component is healthy again (after 257.8 s)

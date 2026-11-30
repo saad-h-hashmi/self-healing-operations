@@ -1,0 +1,49 @@
+{
+  "id": "INC-20261130-0015",
+  "site": "site-a",
+  "namespace": "site-a",
+  "component": "Deployment site-a/web",
+  "type": "POD_REPLACED",
+  "key": "POD_REPLACED",
+  "severity": "warning",
+  "description": "A pod was terminated unexpectedly and replaced",
+  "details": "terminated: web-6896568656-qhtr4; replacement: web-6896568656-fhvsl",
+  "source": "health check",
+  "status": "RECOVERED",
+  "auto_healed": true,
+  "detected_at": 1796059838.2600527,
+  "updated_at": 1796059838.260419,
+  "resolved_at": 1796059838.2604105,
+  "recovery_seconds": 0.0,
+  "plan": [],
+  "attempts": [],
+  "max_attempts": 3,
+  "next_action_at": 1796059838.2600527,
+  "verify_deadline": 1796059898.2600508,
+  "notifications": [
+    {
+      "at": 1796059838.260355,
+      "kind": "failure_detected",
+      "result": "suppressed (duplicate within cooldown)"
+    },
+    {
+      "at": 1796059838.2604644,
+      "kind": "restored",
+      "result": "suppressed (duplicate within cooldown)"
+    }
+  ],
+  "timeline": [
+    {
+      "at": 1796059838.260089,
+      "event": "failure detected: A pod was terminated unexpectedly and replaced (terminated: web-6896568656-qhtr4; replacement: web-6896568656-fhvsl)"
+    },
+    {
+      "at": 1796059838.2603629,
+      "event": "Kubernetes is repairing this automatically; verifying the site"
+    },
+    {
+      "at": 1796059838.260419,
+      "event": "verified healthy: recovered by Kubernetes (after 0.0 s)"
+    }
+  ]
+}

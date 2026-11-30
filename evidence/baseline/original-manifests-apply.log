@@ -1,0 +1,23 @@
+# 2026-11-30T10:05:48-06:00 kubectl apply (unmodified manifests) on msha cluster
+namespace/site-a created
+deployment.apps/web created
+namespace/site-b created
+deployment.apps/web created
+Waiting for deployment spec update to be observed...
+Waiting for deployment "web" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "web" rollout to finish: 0 of 1 updated replicas are available...
+deployment "web" successfully rolled out
+Waiting for deployment "web" rollout to finish: 0 of 1 updated replicas are available...
+deployment "web" successfully rolled out
+NAME                  READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES         SELECTOR
+deployment.apps/web   1/1     1            1           31s   nginx        nginx:alpine   app=web
+
+NAME                       READY   STATUS    RESTARTS   AGE   IP          NODE           NOMINATED NODE   READINESS GATES
+pod/web-75d8d959fb-lhj4f   1/1     Running   0          30s   10.42.6.8   site-b-agent   <none>           <none>
+NAME                  READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES         SELECTOR
+deployment.apps/web   1/1     1            1           30s   nginx        nginx:alpine   app=web
+
+NAME                       READY   STATUS    RESTARTS   AGE   IP           NODE            NOMINATED NODE   READINESS GATES
+pod/web-75d8d959fb-jzhbr   1/1     Running   0          30s   10.42.1.24   site-b-server   <none>           <none>
+No resources found in site-a namespace.
+No resources found in site-b namespace.

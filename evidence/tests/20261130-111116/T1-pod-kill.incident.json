@@ -1,0 +1,49 @@
+{
+  "id": "INC-20261130-0004",
+  "site": "site-a",
+  "namespace": "site-a",
+  "component": "Deployment site-a/web",
+  "type": "POD_REPLACED",
+  "key": "POD_REPLACED",
+  "severity": "warning",
+  "description": "A pod was terminated unexpectedly and replaced",
+  "details": "terminated: web-6896568656-9qtnw; replacement: web-6896568656-v2lq5",
+  "source": "health check",
+  "status": "RECOVERED",
+  "auto_healed": true,
+  "detected_at": 1796058684.1528232,
+  "updated_at": 1796058706.0234265,
+  "resolved_at": 1796058706.0234122,
+  "recovery_seconds": 21.9,
+  "plan": [],
+  "attempts": [],
+  "max_attempts": 3,
+  "next_action_at": 1796058684.1528232,
+  "verify_deadline": 1796058744.1528218,
+  "notifications": [
+    {
+      "at": 1796058684.153531,
+      "kind": "failure_detected",
+      "result": "not sent (SMTP not configured)"
+    },
+    {
+      "at": 1796058706.0249367,
+      "kind": "restored",
+      "result": "not sent (SMTP not configured)"
+    }
+  ],
+  "timeline": [
+    {
+      "at": 1796058684.152852,
+      "event": "failure detected: A pod was terminated unexpectedly and replaced (terminated: web-6896568656-9qtnw; replacement: web-6896568656-v2lq5)"
+    },
+    {
+      "at": 1796058684.1535408,
+      "event": "Kubernetes is repairing this automatically; verifying the site"
+    },
+    {
+      "at": 1796058706.0234265,
+      "event": "verified healthy: recovered by Kubernetes (after 21.9 s)"
+    }
+  ]
+}

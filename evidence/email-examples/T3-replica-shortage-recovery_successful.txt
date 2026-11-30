@@ -1,0 +1,24 @@
+Subject: [WARNING] RECOVERY SUCCESSFUL: site-b REPLICAS_SCALED_DOWN (INC-20261130-0010)
+
+Project                          : SNA Multi-Site Platform: Self-Healing Operations
+Incident ID                      : INC-20261130-0010
+Notification                     : RECOVERY SUCCESSFUL
+Date and time                    : 2026-11-30 11:13:52 CST
+First detected                   : 2026-11-30 11:13:42 CST
+Affected site                    : site-b
+Affected component               : Deployment site-b/web
+Failure                          : REPLICAS_SCALED_DOWN: The Deployment runs fewer replicas than the declared desired number
+Severity                         : WARNING
+Detection details                : spec.replicas=0, desired=2 (source: health check)
+Recovery action                  : Attempt 1/3: scale_to_desired - scaled site-b/web from 0 to 2 replicas
+Recovery result                  : success
+Incident status                  : RECOVERED
+Current health status            : site-b: HEALTHY - 2/2 replicas available, HTTP 200
+Recommended administrator action : No action needed.
+
+Timeline:
+  11:13:42  failure detected: The Deployment runs fewer replicas than the declared desired number (spec.replicas=0, desired=2)
+  11:13:42  recovery plan: scale_to_desired -> reapply_manifest
+  11:13:42  attempt 1/3: scaled site-b/web from 0 to 2 replicas
+  11:13:51  Prometheus alert SiteDeploymentScaledDown firing: site-b is scaled down to 0 replica(s) (desired 2)
+  11:13:52  recovery verified: scale_to_desired succeeded (after 9.6 s)

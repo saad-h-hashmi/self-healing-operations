@@ -1,0 +1,19 @@
+Network
+  [32m[ OK ][0m router-a up, WireGuard peers with recent handshake: 2/2
+  [32m[ OK ][0m router-b up, WireGuard peers with recent handshake: 2/2
+  [32m[ OK ][0m router-c up, WireGuard peers with recent handshake: 2/2
+  [32m[ OK ][0m dns running
+  [32m[ OK ][0m registry running
+  [32m[ OK ][0m edge running
+Kubernetes
+  [32m[ OK ][0m API ready (through the edge load balancer)
+  [32m[ OK ][0m nodes Ready: 6/6
+  [32m[ OK ][0m etcd members healthy: 3/3 (leader: site-a-server)
+Application
+  [32m[ OK ][0m SitePulse replicas available: 3/3
+  [32m[ OK ][0m replicas run in: site-a site-b site-c
+  [32m[ OK ][0m app reachable at http://127.0.0.1:8080 (served by sitepulse-57fc88b8b9-vkfc7 on site-b-server)
+  [32m[ OK ][0m Redis counter reachable (visits: 252)
+  [32m[ OK ][0m Prometheus ready at http://127.0.0.1:9090
+
+Platform HEALTHY

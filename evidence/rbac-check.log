@@ -1,0 +1,18 @@
+# RBAC check of the self-healing controller (2026-11-30T11:31:26-06:00)
+# kubectl auth can-i --as=system:serviceaccount:self-healing:selfheal-controller ...
+get     deployments                  site-a       -> yes (expected yes) OK
+patch   deployments/scale            site-a       -> yes (expected yes) OK
+delete  pods                         site-b       -> yes (expected yes) OK
+patch   services                     site-c       -> yes (expected yes) OK
+delete  deployments                  site-a       -> no  (expected no) OK
+delete  services                     site-a       -> no  (expected no) OK
+delete  namespaces                   site-a       -> no  (expected no) OK
+delete  persistentvolumeclaims       site-a       -> no  (expected no) OK
+get     secrets                      site-a       -> no  (expected no) OK
+get     secrets                      self-healing -> no  (expected no) OK
+create  pods/exec                    site-a       -> no  (expected no) OK
+get     pods                         sitepulse    -> no  (expected no) OK
+delete  pods                         sitepulse    -> no  (expected no) OK
+get     deployments                  monitoring   -> no  (expected no) OK
+delete  resourcequotas               site-c       -> no  (expected no) OK
+create  namespaces                   default      -> no  (expected no) OK

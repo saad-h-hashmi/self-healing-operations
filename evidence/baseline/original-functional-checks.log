@@ -1,0 +1,16 @@
+# 2026-11-30T10:07:02-06:00 HTTP check of each site (via kubectl port-forward)
+site-a HTTP 200
+site-b HTTP 200
+
+# pod deletion test on site-a (built-in Deployment controller)
+pod "web-75d8d959fb-lhj4f" deleted from site-a namespace
+replacement ready after 19.3s
+NAME                   READY   STATUS    RESTARTS   AGE
+web-75d8d959fb-22xkw   1/1     Running   0          20s
+
+# health-failure test: break nginx inside the pod (no probes exist)
+site-a HTTP after breaking: 403
+NAME                   READY   STATUS    RESTARTS   AGE
+web-75d8d959fb-22xkw   1/1     Running   0          43s
+=> pod still Running/Ready although the site returns an error: nothing detects it
+deployment "web" successfully rolled out
