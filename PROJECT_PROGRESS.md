@@ -31,7 +31,7 @@ Extension of the instructor-assigned repository
 - [x] Recovery verification implemented
 - [x] Retry and cooldown protection implemented
 - [x] Email notification system implemented
-- [x] Actual email delivery tested (T5: Gmail accepted all emails; inbox arrival to be confirmed by the student)
+- [x] Actual email delivery tested (T5: Gmail accepted all emails; arrival in the inboxes confirmed by the student on 30 Nov 2026)
 - [x] Failure simulation scripts provided (`scripts/simulate-failure.sh`, `tests/failure-tests.sh`)
 - [x] Successful recovery demonstrated (T1–T4b)
 - [x] Failed recovery handling demonstrated (T6)

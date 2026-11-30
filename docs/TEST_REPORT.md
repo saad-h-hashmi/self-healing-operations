@@ -15,7 +15,7 @@ report is estimated or invented: every number comes from a recorded run.
 | Real, unplanned incidents handled | 3 sites recovered after disk-pressure evictions (section 4) |
 | Least-privilege check (RBAC) | **16 / 16** permissions as designed (section 5) |
 | Previous lab project unaffected | `make health` HEALTHY before and after (section 6) |
-| **Email (T5)** | **PASS**: Gmail SMTP accepted the test email and all 3 incident emails (0 failures); arrival in the inbox is confirmed by the recipients (section 2) |
+| **Email (T5)** | **PASS**: Gmail SMTP accepted the test email and all 3 incident emails (0 failures); arrival in the inboxes confirmed by the student (section 2) |
 
 ## 1. Unit tests
 
@@ -76,7 +76,7 @@ verified within 3–7 s.
 Password (`.env`, mode 600, git-ignored). First `make test-email` (log: `test email sent` to 3
 recipients), then the controlled incident `INC-20261130-0023`: the controller's email counter rose
 by 3 (failure detected, recovery initiated, recovery successful) with 0 failures, which means
-`smtp.gmail.com` accepted them. Arrival in the inbox is checked by the recipients. Email content:
+`smtp.gmail.com` accepted them, and the student confirmed that the emails arrived in the inboxes. Email content:
 every required field is present (unit test and [real rendered examples](../evidence/email-examples/)).
 In the earlier runs, without SMTP, each notification was still generated at the right stage and
 recorded as "not sent (SMTP not configured)".
