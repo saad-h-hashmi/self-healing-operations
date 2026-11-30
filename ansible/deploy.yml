@@ -1,23 +1,58 @@
+# Deploys the multi-site platform.
+#
+# Original behaviour (host with native K3s, run as root):
+#   ansible-playbook -i ansible/inventory.ini ansible/deploy.yml
+# This lab (K3s cluster of the previous project, no sudo needed):
+#   ansible-playbook -i ansible/inventory.ini ansible/deploy.yml -e @ansible/vars/msha-lab.yml
+#
+# Self-healing extension: the kubectl command and "become" are variables (defaults = the
+# original values), site-c is deployed with Terraform, and the self-healing stack follows.
 - name: Deploy Multi Site Platform
   hosts: local
-  become: true
+  become: "{{ use_become | default(true) }}"
   gather_facts: false
+  vars:
+    kubectl: "{{ kubectl_cmd | default(['/usr/local/bin/k3s', 'kubectl']) }}"
 
   tasks:
     - name: Deploy Site A
       ansible.builtin.command:
-        argv:
-          - /usr/local/bin/k3s
-          - kubectl
-          - apply
-          - -f
-          - "{{ playbook_dir }}/../kubernetes/site-a.yaml"
+        argv: "{{ kubectl + ['apply', '-f', playbook_dir ~ '/../kubernetes/site-a.yaml'] }}"
+      register: site_a
+      changed_when: "'configured' in site_a.stdout or 'created' in site_a.stdout"
 
     - name: Deploy Site B
       ansible.builtin.command:
-        argv:
-          - /usr/local/bin/k3s
-          - kubectl
-          - apply
-          - -f
-          - "{{ playbook_dir }}/../kubernetes/site-b.yaml"
+        argv: "{{ kubectl + ['apply', '-f', playbook_dir ~ '/../kubernetes/site-b.yaml'] }}"
+      register: site_b
+      changed_when: "'configured' in site_b.stdout or 'created' in site_b.stdout"
+
+    - name: Deploy Site C (Terraform)
+      when: deploy_site_c | default(true) | bool
+      block:
+        - name: terraform init
+          ansible.builtin.command:
+            argv: [terraform, "-chdir={{ playbook_dir }}/../terraform", init, -input=false]
+          changed_when: false
+        - name: terraform apply
+          ansible.builtin.command:
+            argv:
+              - terraform
+              - "-chdir={{ playbook_dir }}/../terraform"
+              - apply
+              - -auto-approve
+              - -input=false
+              - "-var=kubeconfig_path={{ terraform_kubeconfig | default('/etc/rancher/k3s/k3s.yaml') }}"
+              - "-var=site_c_replicas={{ site_c_replicas | default(2) }}"
+          register: tf
+          changed_when: "'0 added, 0 changed, 0 destroyed' not in tf.stdout"
+
+    - name: Wait until every site is available
+      ansible.builtin.command:
+        argv: "{{ kubectl + ['-n', item, 'rollout', 'status', 'deployment/web', '--timeout=180s'] }}"
+      loop: "{{ ['site-a', 'site-b'] + (['site-c'] if (deploy_site_c | default(true) | bool) else []) }}"
+      changed_when: false
+
+- name: Deploy the self-healing stack
+  ansible.builtin.import_playbook: self-healing.yml
+  when: deploy_self_healing | default(true) | bool

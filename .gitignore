@@ -1,3 +1,12 @@
 .terraform/
 *.tfstate
 *.tfstate.backup
+
+# Self-healing extension: secrets and generated files
+.env
+.env.*
+!.env.example
+build/
+*.retry
+__pycache__/
+*.pyc

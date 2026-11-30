@@ -1,0 +1,121 @@
+# Deploys the self-healing stack: controller, Prometheus, Alertmanager, blackbox exporter.
+#
+# Reads SMTP settings from the git-ignored .env file in the repository root (see .env.example).
+# Secrets are passed to Kubernetes through stdin and never written to the log (no_log).
+- name: Deploy self-healing operations
+  hosts: local
+  become: "{{ use_become | default(true) }}"
+  gather_facts: false
+  vars:
+    kubectl: "{{ kubectl_cmd | default(['/usr/local/bin/k3s', 'kubectl']) }}"
+    repo: "{{ playbook_dir | dirname }}"
+    build: "{{ repo }}/build"
+    env_file: "{{ repo }}/.env"
+    smtp_keys: [SMTP_HOST, SMTP_PORT, SMTP_USERNAME, SMTP_PASSWORD, ALERT_EMAIL_FROM, ALERT_EMAIL_TO,
+                SMTP_USE_TLS, SMTP_USE_SSL]
+
+  tasks:
+    - name: Create the build directory (git-ignored, private)
+      ansible.builtin.file: { path: "{{ build }}", state: directory, mode: "0700" }
+
+    - name: Check for the .env file
+      ansible.builtin.stat: { path: "{{ env_file }}" }
+      register: env_stat
+
+    - name: Read SMTP settings from .env
+      no_log: true
+      ansible.builtin.set_fact:
+        smtp: |
+          {% set ns = namespace(items=[]) %}
+          {% set lines = lookup('ansible.builtin.file', env_file).splitlines() if env_stat.stat.exists else [] %}
+          {% for line in lines | map('trim') %}
+          {%   if line and not line.startswith('#') and '=' in line %}
+          {%     set key = line.split('=', 1)[0] | trim %}
+          {%     set value = line.split('=', 1)[1] | trim | regex_replace('^["\']|["\']$', '') %}
+          {%     if key in smtp_keys and value %}{% set ns.items = ns.items + [[key, value]] %}{% endif %}
+          {%   endif %}
+          {% endfor %}
+          {{ dict(ns.items) }}
+
+    - name: Decide whether email is configured
+      ansible.builtin.set_fact:
+        smtp_configured: "{{ (smtp.SMTP_HOST | default('')) != '' and (smtp.ALERT_EMAIL_TO | default('')) != '' }}"
+
+    - name: Report email status
+      ansible.builtin.debug:
+        msg: "{{ 'Email notifications: SMTP configured (' ~ smtp.SMTP_HOST ~ ')' if smtp_configured
+                 else 'Email notifications: AWAITING CONFIGURATION (copy .env.example to .env and fill it in)' }}"
+
+    - name: Build the list of managed sites (desired state = the project manifests)
+      ansible.builtin.copy:
+        dest: "{{ build }}/sites.json"
+        mode: "0600"
+        content: |
+          {% set ns = namespace(sites=[]) %}
+          {% for s in ['site-a', 'site-b'] %}
+          {%   set objs = lookup('ansible.builtin.file', repo ~ '/kubernetes/' ~ s ~ '.yaml') | from_yaml_all
+                         | selectattr('kind', 'in', ['Deployment', 'Service']) | list %}
+          {%   set dep = objs | selectattr('kind', 'equalto', 'Deployment') | first %}
+          {%   set ns.sites = ns.sites + [{'name': s, 'namespace': s, 'deployment': 'web', 'service': 'web',
+                                          'desired_replicas': dep.spec.replicas, 'managed_by': 'ansible',
+                                          'manifest': objs}] %}
+          {% endfor %}
+          {% set ns.sites = ns.sites + [{'name': 'site-c', 'namespace': 'site-c', 'deployment': 'web',
+                                         'service': 'web', 'desired_replicas': site_c_replicas | default(2) | int,
+                                         'managed_by': 'terraform', 'manifest': []}] %}
+          {{ ns.sites | to_nice_json }}
+
+    - name: Render the Alertmanager configuration
+      no_log: true
+      ansible.builtin.template:
+        src: "{{ repo }}/self-healing/monitoring/alertmanager.yml.j2"
+        dest: "{{ build }}/alertmanager.yml"
+        mode: "0600"
+
+    - name: Create the self-healing namespace
+      ansible.builtin.command:
+        argv: "{{ kubectl + ['apply', '-f', repo ~ '/self-healing/kubernetes/namespace.yaml'] }}"
+      register: ns_out
+      changed_when: "'unchanged' not in ns_out.stdout"
+
+    - name: Render Secrets and ConfigMaps (dry run, output kept out of the log)
+      no_log: true
+      ansible.builtin.command:
+        argv: "{{ kubectl + item.args + ['-n', 'self-healing', '--dry-run=client', '-o', 'yaml'] }}"
+        stdin: "{{ item.stdin | default(omit) }}"
+      changed_when: false
+      register: rendered
+      loop:
+        - name: smtp
+          args: [create, secret, generic, selfheal-smtp, --from-env-file=/dev/stdin]
+          stdin: "{% for k in smtp_keys if smtp[k] is defined %}{{ k }}={{ smtp[k] }}\n{% endfor %}"
+        - name: alertmanager
+          args: [create, secret, generic, selfheal-alertmanager, "--from-file=alertmanager.yml={{ build }}/alertmanager.yml"]
+        - name: sites
+          args: [create, configmap, selfheal-sites, "--from-file=sites.json={{ build }}/sites.json"]
+
+    - name: Apply Secrets and ConfigMaps
+      no_log: true
+      ansible.builtin.command:
+        argv: "{{ kubectl + ['apply', '-f', '-'] }}"
+        stdin: "{{ item.stdout }}"
+      loop: "{{ rendered.results }}"
+      register: applied
+      changed_when: "'unchanged' not in applied.stdout"
+
+    - name: Apply the self-healing stack (kustomize)
+      ansible.builtin.command:
+        argv: "{{ kubectl + ['apply', '-k', repo ~ '/self-healing'] }}"
+      register: stack
+      changed_when: "'configured' in stack.stdout or 'created' in stack.stdout"
+
+    - name: Restart pods whose Secret/ConfigMap changed
+      ansible.builtin.command:
+        argv: "{{ kubectl + ['-n', 'self-healing', 'rollout', 'restart', 'deployment/' ~ item] }}"
+      loop: "{{ ['selfheal-controller', 'alertmanager'] if applied.changed else [] }}"
+
+    - name: Wait for the self-healing stack
+      ansible.builtin.command:
+        argv: "{{ kubectl + ['-n', 'self-healing', 'rollout', 'status', 'deployment/' ~ item, '--timeout=300s'] }}"
+      loop: [blackbox, alertmanager, prometheus, selfheal-controller]
+      changed_when: false

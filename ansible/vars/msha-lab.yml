@@ -1,0 +1,7 @@
+# Settings for this lab: the 6-node K3s cluster of the previous project
+# (~/multi-site-ha-platform), reached with plain kubectl and its kubeconfig (no sudo).
+# Override the path with:  -e lab_kubeconfig=/path/to/kubeconfig
+lab_kubeconfig: "{{ lookup('env', 'KUBECONFIG') | default(lookup('env', 'HOME') ~ '/multi-site-ha-platform/build/kubeconfig', true) }}"
+kubectl_cmd: [kubectl, --kubeconfig, "{{ lab_kubeconfig }}"]
+terraform_kubeconfig: "{{ lab_kubeconfig }}"
+use_become: false
