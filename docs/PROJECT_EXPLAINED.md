@@ -724,7 +724,7 @@ Being honest about limits is part of good engineering.
 
 ## 19. How to give the presentation
 
-A suggested **10–12 slide** structure with what to say. About 10–15 minutes, plus the live
+A ready-made deck is in [`presentation/Self-Healing-Operations.pptx`](../presentation/Self-Healing-Operations.pptx) (16 slides; what to say is in each slide's **speaker notes**). The table below is the same story in short: About 10–15 minutes, plus the live
 demo (`docs/DEMO_GUIDE.md`).
 
 | # | Slide title | What to show | What to say (simple) |

@@ -137,7 +137,7 @@ Guide: [docs/TESTING_GUIDE.md](docs/TESTING_GUIDE.md). Results with measured tim
 | Design | [Architecture](docs/ARCHITECTURE.md) · [Self-healing](docs/SELF_HEALING.md) · [Email](docs/EMAIL_NOTIFICATIONS.md) |
 | Operate | [Installation](docs/INSTALLATION_GUIDE.md) · [Testing guide](docs/TESTING_GUIDE.md) |
 | Results | [Baseline report](docs/BASELINE_REPORT.md) · [Test report](docs/TEST_REPORT.md) · [Progress](PROJECT_PROGRESS.md) |
-| Present | [**Project explained simply**](docs/PROJECT_EXPLAINED.md) · [Demo guide](docs/DEMO_GUIDE.md) · [Viva preparation](docs/VIVA_PREPARATION.md) |
+| Present | [**Project explained simply**](docs/PROJECT_EXPLAINED.md) · [**Slides (PowerPoint)**](presentation/Self-Healing-Operations.pptx) · [Demo guide](docs/DEMO_GUIDE.md) · [Viva preparation](docs/VIVA_PREPARATION.md) |
 
 ## Attribution
 
