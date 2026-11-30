@@ -39,7 +39,7 @@ If something is not HEALTHY: wait 1 minute (an earlier incident may still be fin
   make status
   ```
 * Say: *"Three sites. site-a and site-b are deployed by Ansible and site-c by Terraform, as in
-  the original project. I added health checks, a second replica, a Service, and the
+  the original project. We added health checks, a second replica, a Service, and the
   self-healing stack."*
 
 ## Part 2: Failure the controller must repair: replica shortage (3 min)

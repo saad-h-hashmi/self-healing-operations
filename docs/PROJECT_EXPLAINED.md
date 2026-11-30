@@ -192,7 +192,7 @@ new tools (Prometheus, Alertmanager, blackbox exporter) are well-known free moni
 that help it.
 
 **Important design decision:** all new parts live in their own namespace, `self-healing`.
-We also used the existing Kubernetes cluster of my previous project, without changing that
+We also used the existing Kubernetes cluster of our previous project, without changing that
 project in any way (more in section 14).
 
 ---
@@ -239,7 +239,7 @@ Every **10 seconds** the controller looks at each site and collects facts:
 * The **blackbox exporter** is a helper that visits each website like a real visitor and
   tells Prometheus whether it answered.
 * **kube-state-metrics** tells Prometheus about Kubernetes objects (copies, pods, Services).
-  It already existed in my previous project, and we **only read** from it.
+  It already existed in our previous project, and we **only read** from it.
 * **Alertmanager** receives the alarms from Prometheus and passes them to the controller.
   When the controller gets an alarm, it **checks that site immediately** instead of waiting
   for its next 10-second round.
@@ -490,8 +490,8 @@ Running `make deploy` again is safe: it only changes what is different. This is 
 **idempotent**.
 
 **Where it runs:** the instructor's files expected K3s installed directly on the computer.
-On my VM, K3s was not installed that way, and installing it would have clashed with my
-previous project (it already uses port 6443). So we used the **Kubernetes cluster of my
+On our VM, K3s was not installed that way, and installing it would have clashed with our
+previous project (it already uses port 6443). So we used the **Kubernetes cluster of our
 previous project** (6 computers simulated with Docker), in **separate namespaces**, without
 changing that project. The original settings are still the defaults, so the original way of
 running remains possible. (We could not test the original way on this VM.)
@@ -519,7 +519,7 @@ results were as planned:
 * ✅ **Allowed:** read the websites, change the number of copies, delete broken pods,
   update Services.
 * ❌ **Forbidden:** delete Deployments, Services, rooms (namespaces) or disks; read
-  passwords (Secrets); run commands inside pods; touch my previous project at all.
+  passwords (Secrets); run commands inside pods; touch our previous project at all.
 
 **Never done automatically:** delete stored data or disks, delete whole rooms, rebuild the
 whole system, or touch anything outside the three sites.
@@ -567,7 +567,7 @@ Real projects have real problems. Explaining them honestly shows understanding.
 ### Problem 1: The disk became full
 While installing, the virtual machine's disk (20 GB) became almost full. When less than
 about **1 GB** is free, Kubernetes starts **removing pods** to protect the disk
-("eviction"). This even affected my previous project for a short time.
+("eviction"). This even affected our previous project for a short time.
 
 * **Interesting:** our controller noticed the problem in all three sites and repaired them
   **on its own**: the first real, unplanned test!
@@ -652,7 +652,7 @@ kubernetes/site-b.yaml         → website B (the same)
 terraform/main.tf              → website C (original room + website + Service)
 ansible/deploy.yml             → installs everything (original playbook, extended)
 ansible/self-healing.yml       → installs the self-healing parts and the secrets
-ansible/vars/msha-lab.yml      → settings for my lab computer
+ansible/vars/msha-lab.yml      → settings for our lab computer
 
 self-healing/
   controller/selfheal/         → THE CONTROLLER (Python):
@@ -770,7 +770,7 @@ It tries the next repair (up to 3 tries), then stops and sends a critical email 
 No. It can do only 4 safe repairs, and Kubernetes permissions forbid everything else (tested).
 
 **Where is the email password?**
-Only in `.env` on my computer (never uploaded) and in a Kubernetes Secret. It is never printed.
+Only in `.env` on our lab computer (never uploaded) and in a Kubernetes Secret. It is never printed.
 
 **What if the controller crashes?**
 Kubernetes restarts it, Alertmanager emails the admin directly, and the history is saved on disk.

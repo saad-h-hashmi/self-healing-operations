@@ -189,8 +189,8 @@ def s_original():
 
 
 @slide(notes="""
-Before changing anything I tested the original project. When I deleted a pod, Kubernetes
-replaced it in 19 seconds: that works. But when I broke the website inside a pod, it answered
+Before changing anything we tested the original project. When we deleted a pod, Kubernetes
+replaced it in 19 seconds: that works. But when we broke the website inside a pod, it answered
 with error 403, and Kubernetes still showed the pod as Running. Nothing noticed it, nothing
 repaired it, nobody was told. It would have stayed broken forever. This baseline test proves
 why self-healing is needed.
@@ -215,7 +215,7 @@ def s_gap():
 
 
 @slide(notes="""
-My solution has five parts. One: stronger websites, with two copies, health checks and a
+Our solution has five parts. One: stronger websites, with two copies, health checks and a
 Service. Two: watching, so problems are noticed. Three: repairing with a small Python program,
 the self-healing controller. Four: telling the administrator by email. Five: showing everything
 on a live dashboard. All new parts live in their own namespace called self-healing.
@@ -329,10 +329,10 @@ def s_flow():
 
 @slide(notes="""
 This table is the heart of the project. Kubernetes already repairs some failures: a crashed
-program is restarted, a deleted pod is replaced. For those, my controller does not repeat the
+program is restarted, a deleted pod is replaced. For those, our controller does not repeat the
 work; it only verifies and reports. But Kubernetes ignores a pod that runs but fails its health
 check, a site scaled down to zero, or a deleted Service or Deployment, because for Kubernetes
-that is just the new desired state. My controller remembers how the system should look, from the
+that is just the new desired state. Our controller remembers how the system should look, from the
 project files, and restores it.
 """)
 def s_k8s():
@@ -393,9 +393,9 @@ def s_actions():
 A program that changes things automatically must be safe. There are four brakes so it can never
 loop forever: at most three tries per incident, at most twelve repairs per site per hour, a
 repeating problem is called flapping and stops automation, and the try count is saved on disk.
-On the right are the Kubernetes permissions. I tested 16 of them: everything allowed and
+On the right are the Kubernetes permissions. We tested 16 of them: everything allowed and
 forbidden is exactly as designed. The controller cannot delete Deployments, Services, disks or
-namespaces, cannot read passwords, and cannot even see my previous project.
+namespaces, cannot read passwords, and cannot even see our previous project.
 """)
 def s_safety():
     els = [kicker("Safety"), title("It cannot loop forever or do damage")]
@@ -494,10 +494,10 @@ def s_results():
 
 @slide(notes="""
 Real projects have real problems. First, the virtual machine's disk became full during the first
-installation, and Kubernetes started evicting pods. Interestingly, my controller repaired the three
+installation, and Kubernetes started evicting pods. Interestingly, our controller repaired the three
 sites by itself: the first real, unplanned test. We freed space and Kubernetes recovered. Second,
 the live tests found a real bug: the controller deleted a replacement pod that was still starting.
-I fixed it, added a test that proves the fix, and the final tests were clean. Lesson: check
+We fixed it, added a test that proves the fix, and the final tests were clean. Lesson: check
 resources first, and always test on the real system.
 """)
 def s_lessons():
@@ -525,7 +525,7 @@ def s_lessons():
 @slide(notes="""
 Being honest about limits is part of good engineering. There is only one controller copy; if it
 stops, Kubernetes restarts it and Alertmanager emails the administrator. All sites are on one
-virtual machine and one disk. It knows 14 failure types and 4 repairs. In the future I would run
+virtual machine and one disk. It knows 14 failure types and 4 repairs. In the future we would run
 two controller copies, use separate machines, add more checks, keep metrics longer, and add other
 notification channels like WhatsApp or Slack.
 """)
@@ -552,7 +552,7 @@ def s_limits():
 
 
 @slide(bg=NAVY, notes="""
-Now I will show it live. First, all three sites are healthy on the dashboard. Then I scale site-b
+Now we will show it live. First, all three sites are healthy on the dashboard. Then we scale site-b
 down to zero to break it. Watch: within about 20 seconds the controller notices it, scales it
 back to two, verifies the site and closes the incident. The three emails arrive in the inbox.
 Finally the dashboard and the incident history show exactly what happened. Commands: make status,
@@ -581,7 +581,7 @@ def s_demo():
 @slide(bg=NAVY, notes="""
 To summarise: the system now finds its own problems, repairs them safely, checks the result,
 and emails the administrator, exactly as the task asked. Everything is on GitHub with full
-documentation and test evidence. Thank you. I am happy to answer your questions.
+documentation and test evidence. Thank you. We are happy to answer your questions.
 """)
 def s_end():
     els = []

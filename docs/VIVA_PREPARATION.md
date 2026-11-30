@@ -4,12 +4,12 @@ For both group members: **Saad Hussain Hashmi** (70154663) and **Sadia Alla Dita
 
 ## 1. The project in simple words (30 seconds)
 
-> My instructor's project runs three websites ("sites") on Kubernetes, deployed with Ansible
+> Our instructor's project runs three websites ("sites") on Kubernetes, deployed with Ansible
 > and Terraform. The task was: *"System mein kharabi ho to usko automatically theek kare aur
 > notification mujhe mile"*: if something breaks, the system should repair itself and tell
 > the administrator.
 >
-> I added three things. **Monitoring** (a Python controller checks every site every 10 seconds,
+> We added three things. **Monitoring** (a Python controller checks every site every 10 seconds,
 > and Prometheus watches the same things independently). **Self-healing** (the controller
 > decides the root cause and applies one of four approved, safe repairs, then verifies that
 > the site really works again). **Email** (the administrator receives an email at every step,
@@ -62,7 +62,7 @@ Diagrams: [ARCHITECTURE.md](ARCHITECTURE.md).
 A: Kubernetes repairs only some failures: crashed containers and deleted pods. It does
 **not** repair a pod that runs but fails its readiness check (it just stops sending it traffic,
 forever), a Deployment scaled down to 0, or a deleted Service or Deployment, because for
-Kubernetes these are the new desired state. It also sends no notification. My controller
+Kubernetes these are the new desired state. It also sends no notification. Our controller
 handles exactly those cases and reports all of them. When Kubernetes already repaired something,
 the controller only verifies and reports it; it does not duplicate the repair.
 
@@ -104,16 +104,16 @@ because checks run every 10 s and a failure needs 2 confirmations. A scale-down 
 under a minute.
 
 **Q: Why did you use the cluster of your previous project?**
-A: The instructor's playbook needs K3s installed directly on the VM. On my VM, K3s was not
+A: The instructor's playbook needs K3s installed directly on the VM. On our VM, K3s was not
 installed, sudo needs a password, and port 6443 is used by the previous lab. Instead of breaking
-that lab, I reused its working cluster, in separate namespaces, and made the playbook
+that lab, we reused its working cluster, in separate namespaces, and made the playbook
 configurable. The original values (`/usr/local/bin/k3s`, `/etc/rancher/k3s/k3s.yaml`) are still the
-defaults for a host with native K3s; I could not test that path on my VM.
+defaults for a host with native K3s; we could not test that path on our VM.
 
 **Q: What went wrong during the project?**
 A: The VM's disk filled up while deploying: Kubernetes evicted pods because less than 1 GB was
-free. My controller detected and repaired the evicted site pods (incidents INC-…-0001 to 0003 in
-the test report). We freed space (a smaller root reserve and system cleanup), and I added a disk
+free. Our controller detected and repaired the evicted site pods (incidents INC-…-0001 to 0003 in
+the test report). We freed space (a smaller root reserve and system cleanup), and we added a disk
 warning to `make deploy` and the installation guide. Lesson: check resources before deploying.
 
 **Q: Why Python without libraries?**
