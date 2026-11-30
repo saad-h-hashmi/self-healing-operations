@@ -1,0 +1,118 @@
+# Alert rules. "for:" makes Prometheus wait before firing, so short glitches (a pod that is
+# starting) are not reported as failures: only PERSISTENT problems become alerts.
+#
+# handled_by: controller-check -> the self-healing controller has a built-in check and an
+#   approved recovery action for this failure; the alert makes it check the site at once.
+# no handled_by label          -> notification-only incident (the administrator is emailed).
+groups:
+  - name: site-health
+    rules:
+      - alert: SiteHttpDown
+        expr: probe_success{job="site-http"} == 0
+        for: 20s
+        labels: { severity: critical, handled_by: controller-check }
+        annotations:
+          summary: "{{ $labels.site }} does not answer HTTP requests"
+
+      - alert: SiteDeploymentMissing
+        expr: |
+          count by (namespace) (kube_namespace_labels{namespace=~"site-.*"})
+          unless count by (namespace) (kube_deployment_spec_replicas{namespace=~"site-.*", deployment="web"})
+        for: 20s
+        labels: { severity: critical, handled_by: controller-check }
+        annotations:
+          summary: "The web Deployment of {{ $labels.namespace }} is missing"
+
+      - alert: SiteServiceMissing
+        expr: |
+          count by (namespace) (kube_namespace_labels{namespace=~"site-.*"})
+          unless count by (namespace) (kube_service_info{namespace=~"site-.*", service="web"})
+        for: 20s
+        labels: { severity: critical, handled_by: controller-check }
+        annotations:
+          summary: "The web Service of {{ $labels.namespace }} is missing"
+
+      - alert: SiteDeploymentScaledDown
+        expr: kube_deployment_spec_replicas{namespace=~"site-.*", deployment="web"} < 2
+        for: 20s
+        labels: { severity: warning, handled_by: controller-check }
+        annotations:
+          summary: "{{ $labels.namespace }} is scaled down to {{ $value }} replica(s) (desired 2)"
+
+      - alert: SiteReplicasUnavailable
+        expr: |
+          kube_deployment_status_replicas_available{namespace=~"site-.*"}
+            < kube_deployment_spec_replicas{namespace=~"site-.*"}
+        for: 1m
+        labels: { severity: warning, handled_by: controller-check }
+        annotations:
+          summary: "{{ $labels.namespace }} has fewer available replicas than desired"
+
+      - alert: SitePodCrashLooping
+        expr: |
+          max by (namespace, pod) (kube_pod_container_status_waiting_reason{namespace=~"site-.*",
+            reason=~"CrashLoopBackOff|ImagePullBackOff|ErrImagePull|CreateContainerError"}) == 1
+        for: 30s
+        labels: { severity: critical, handled_by: controller-check }
+        annotations:
+          summary: "Pod {{ $labels.pod }} in {{ $labels.namespace }} cannot start"
+
+      - alert: SitePodNotReady
+        expr: max by (namespace, pod) (kube_pod_status_ready{namespace=~"site-.*", condition="false"}) == 1
+        for: 30s
+        labels: { severity: warning, handled_by: controller-check }
+        annotations:
+          summary: "Pod {{ $labels.pod }} in {{ $labels.namespace }} fails its readiness check"
+
+      - alert: SiteContainerRestarted
+        expr: increase(kube_pod_container_status_restarts_total{namespace=~"site-.*"}[5m]) > 0
+        labels: { severity: warning, handled_by: controller-check }
+        annotations:
+          summary: "A container in {{ $labels.namespace }} restarted ({{ $labels.pod }})"
+
+  - name: site-resources
+    rules:
+      - alert: SiteContainerMemoryHigh
+        expr: |
+          max by (namespace, pod, container) (container_memory_working_set_bytes{namespace=~"site-.*", container!=""})
+            / max by (namespace, pod, container) (kube_pod_container_resource_limits{namespace=~"site-.*", resource="memory"})
+            > 0.9
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.pod }} uses more than 90% of its memory limit"
+          description: "Memory use is close to the limit; the container may be OOM-killed. Consider raising the limit."
+
+      - alert: SiteContainerCpuHigh
+        expr: |
+          sum by (namespace, pod, container) (rate(container_cpu_usage_seconds_total{namespace=~"site-.*", container!=""}[2m]))
+            / max by (namespace, pod, container) (kube_pod_container_resource_limits{namespace=~"site-.*", resource="cpu"})
+            > 0.9
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.pod }} uses more than 90% of its CPU limit"
+          description: "The container is CPU-throttled; response times may suffer."
+
+  - name: self-healing
+    rules:
+      # These two are emailed by Alertmanager DIRECTLY (the controller cannot report its own failure).
+      - alert: SelfHealingControllerDown
+        expr: up{job="selfheal-controller"} == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "The self-healing controller is not running: automatic recovery is OFF"
+      - alert: SelfHealingControllerStalled
+        expr: time() - selfheal_last_check_timestamp_seconds > 120
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "The self-healing controller has not checked the sites for more than 2 minutes"
+      - alert: MonitoringTargetDown
+        expr: up{job=~"kube-state-metrics|blackbox|alertmanager"} == 0
+        for: 2m
+        labels: { severity: warning }
+        annotations:
+          summary: "Monitoring component {{ $labels.job }} cannot be scraped"
+          description: "Some failures may not be detected by Prometheus while this lasts."

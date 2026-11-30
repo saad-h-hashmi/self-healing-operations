@@ -1,0 +1,31 @@
+# Rendered by Ansible (ansible/self-healing.yml) from .env into the Secret
+# "selfheal-alertmanager". Do not commit the rendered file: it is written to build/.
+route:
+  receiver: selfheal-controller
+  group_by: [alertname, namespace, pod]
+  group_wait: 5s
+  group_interval: 30s
+  repeat_interval: 1h
+  routes:
+    # The controller cannot report its own failure: these alerts go straight to email.
+    - matchers: ['alertname=~"SelfHealingControllerDown|SelfHealingControllerStalled"']
+      receiver: {{ 'admin-email' if smtp_configured else 'selfheal-controller' }}
+
+receivers:
+  - name: selfheal-controller
+    webhook_configs:
+      - url: http://selfheal-controller:8080/api/alerts
+        send_resolved: true
+{% if smtp_configured %}
+  - name: admin-email
+    email_configs:
+      - to: {{ smtp.ALERT_EMAIL_TO | to_json }}
+        from: {{ (smtp.ALERT_EMAIL_FROM | default(smtp.SMTP_USERNAME, true)) | to_json }}
+        smarthost: {{ (smtp.SMTP_HOST ~ ':' ~ smtp.SMTP_PORT | default('587', true)) | to_json }}
+        auth_username: {{ smtp.SMTP_USERNAME | default('') | to_json }}
+        auth_password_file: /etc/alertmanager-secrets/smtp-password
+        require_tls: {{ (smtp.SMTP_USE_TLS | default('true') | lower) in ['1', 'true', 'yes', 'on'] }}
+        send_resolved: true
+        headers:
+          Subject: '[CRITICAL] {{ '{{' }} .CommonLabels.alertname {{ '}}' }} ({{ '{{' }} .Status | toUpper {{ '}}' }})'
+{% endif %}

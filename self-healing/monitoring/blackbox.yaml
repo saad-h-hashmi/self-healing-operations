@@ -1,0 +1,51 @@
+# Blackbox exporter: performs the HTTP availability checks of the sites for Prometheus
+# (built-in "http_2xx" module: the site must answer with a 2xx status).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: blackbox
+  namespace: self-healing
+  labels: { app: blackbox }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: blackbox }
+  template:
+    metadata:
+      labels: { app: blackbox }
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        fsGroup: 65534
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: blackbox
+          image: prom/blackbox-exporter:v0.29.1
+          ports:
+            - { name: http, containerPort: 9115 }
+          readinessProbe:
+            httpGet: { path: /-/healthy, port: http }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /-/healthy, port: http }
+            periodSeconds: 20
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits: { cpu: 100m, memory: 48Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: blackbox
+  namespace: self-healing
+spec:
+  selector: { app: blackbox }
+  ports:
+    - { name: http, port: 9115, targetPort: http }

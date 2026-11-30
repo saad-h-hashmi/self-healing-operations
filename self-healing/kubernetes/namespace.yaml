@@ -1,0 +1,10 @@
+# Namespace for the self-healing stack (controller, Prometheus, Alertmanager, blackbox exporter).
+# Pod Security "restricted" is enforced: every pod here runs as non-root with no privileges.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: self-healing
+  labels:
+    app.kubernetes.io/part-of: self-healing-operations
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/warn: restricted

@@ -1,0 +1,157 @@
+# Least-privilege permissions for the self-healing controller.
+#
+# The controller can READ the site workloads and perform only the allowlisted recovery
+# actions. It can NOT delete Deployments, Services, PersistentVolumes or namespaces, read
+# Secrets, exec into pods, or touch any namespace other than site-a, site-b and site-c.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: selfheal-controller
+  namespace: self-healing
+---
+# Read access to the three site namespaces only (to detect a deleted namespace).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: selfheal-controller-namespaces
+rules:
+  - apiGroups: [""]
+    resources: [namespaces]
+    resourceNames: [site-a, site-b, site-c]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: selfheal-controller-namespaces
+subjects:
+  - { kind: ServiceAccount, name: selfheal-controller, namespace: self-healing }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: selfheal-controller-namespaces }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: selfheal-controller
+  namespace: site-a
+rules:
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [get, list, watch, delete]        # delete_unhealthy_pods
+  - apiGroups: [""]
+    resources: [services]
+    verbs: [get, list, watch, create, patch] # reapply_manifest (no delete)
+  - apiGroups: [""]
+    resources: [events]
+    verbs: [get, list]
+  - apiGroups: [apps]
+    resources: [deployments]
+    verbs: [get, list, watch, create, patch] # rollout_restart, reapply_manifest (no delete)
+  - apiGroups: [apps]
+    resources: [deployments/scale]
+    verbs: [get, patch, update]              # scale_to_desired
+  - apiGroups: [discovery.k8s.io]
+    resources: [endpointslices]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: selfheal-controller
+  namespace: site-a
+subjects:
+  - { kind: ServiceAccount, name: selfheal-controller, namespace: self-healing }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: selfheal-controller }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: selfheal-controller
+  namespace: site-b
+rules:
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [get, list, watch, delete]        # delete_unhealthy_pods
+  - apiGroups: [""]
+    resources: [services]
+    verbs: [get, list, watch, create, patch] # reapply_manifest (no delete)
+  - apiGroups: [""]
+    resources: [events]
+    verbs: [get, list]
+  - apiGroups: [apps]
+    resources: [deployments]
+    verbs: [get, list, watch, create, patch] # rollout_restart, reapply_manifest (no delete)
+  - apiGroups: [apps]
+    resources: [deployments/scale]
+    verbs: [get, patch, update]              # scale_to_desired
+  - apiGroups: [discovery.k8s.io]
+    resources: [endpointslices]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: selfheal-controller
+  namespace: site-b
+subjects:
+  - { kind: ServiceAccount, name: selfheal-controller, namespace: self-healing }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: selfheal-controller }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: selfheal-controller
+  namespace: site-c
+rules:
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [get, list, watch, delete]        # delete_unhealthy_pods
+  - apiGroups: [""]
+    resources: [services]
+    verbs: [get, list, watch, create, patch] # reapply_manifest (no delete)
+  - apiGroups: [""]
+    resources: [events]
+    verbs: [get, list]
+  - apiGroups: [apps]
+    resources: [deployments]
+    verbs: [get, list, watch, create, patch] # rollout_restart, reapply_manifest (no delete)
+  - apiGroups: [apps]
+    resources: [deployments/scale]
+    verbs: [get, patch, update]              # scale_to_desired
+  - apiGroups: [discovery.k8s.io]
+    resources: [endpointslices]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: selfheal-controller
+  namespace: site-c
+subjects:
+  - { kind: ServiceAccount, name: selfheal-controller, namespace: self-healing }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: selfheal-controller }
+---
+# Prometheus: read-only access to node metrics (container CPU / memory from cAdvisor).
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: prometheus
+  namespace: self-healing
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: selfheal-prometheus
+rules:
+  - apiGroups: [""]
+    resources: [nodes, nodes/metrics]
+    verbs: [get, list, watch]
+  - nonResourceURLs: [/metrics, /metrics/cadvisor]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: selfheal-prometheus
+subjects:
+  - { kind: ServiceAccount, name: prometheus, namespace: self-healing }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: selfheal-prometheus }

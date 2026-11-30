@@ -1,0 +1,106 @@
+# The self-healing controller.
+# It runs the official python:3.13-alpine image; the controller code (standard library only)
+# is mounted from the "selfheal-code" ConfigMap, so no custom image has to be built or stored.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: selfheal-data            # incident history (survives controller restarts)
+  namespace: self-healing
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 64Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: selfheal-controller
+  namespace: self-healing
+  labels: { app: selfheal-controller }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }   # one writer for the history file
+  selector:
+    matchLabels: { app: selfheal-controller }
+  template:
+    metadata:
+      labels: { app: selfheal-controller }
+    spec:
+      serviceAccountName: selfheal-controller
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: controller
+          image: python:3.13-alpine
+          command: [python, -m, selfheal, run]
+          workingDir: /app
+          env:
+            - { name: PYTHONPATH, value: /app }
+            - { name: PYTHONDONTWRITEBYTECODE, value: "1" }
+            - { name: PYTHONUNBUFFERED, value: "1" }
+            - { name: SITES_FILE, value: /config/sites.json }
+            - { name: STATE_FILE, value: /data/incidents.json }
+          envFrom:
+            - configMapRef: { name: selfheal-settings }      # tuning (committed, no secrets)
+            - secretRef: { name: selfheal-smtp, optional: true }  # SMTP settings from .env
+          ports:
+            - { name: http, containerPort: 8080 }
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            initialDelaySeconds: 30
+            periodSeconds: 20
+            failureThreshold: 3
+          resources:
+            requests: { cpu: 20m, memory: 48Mi }
+            limits: { cpu: 300m, memory: 128Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          volumeMounts:
+            - { name: code, mountPath: /app/selfheal, readOnly: true }
+            - { name: sites, mountPath: /config, readOnly: true }
+            - { name: data, mountPath: /data }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: code
+          configMap: { name: selfheal-code }
+        - name: sites
+          configMap: { name: selfheal-sites }
+        - name: data
+          persistentVolumeClaim: { claimName: selfheal-data }
+        - name: tmp
+          emptyDir: { sizeLimit: 16Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: selfheal-controller
+  namespace: self-healing
+  labels: { app: selfheal-controller }
+spec:
+  selector: { app: selfheal-controller }
+  ports:
+    - { name: http, port: 8080, targetPort: http }
+---
+# Only pods of this namespace (Prometheus, Alertmanager) may connect to the controller and
+# the monitoring components. `kubectl port-forward` (dashboard) still works.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: same-namespace-only
+  namespace: self-healing
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {}

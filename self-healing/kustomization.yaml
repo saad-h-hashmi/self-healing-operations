@@ -1,0 +1,33 @@
+# Self-healing stack. Applied by ansible/self-healing.yml (kubectl apply -k self-healing/).
+# Secrets (SMTP, Alertmanager config) and the sites list are created by Ansible, not here.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - kubernetes/namespace.yaml
+  - kubernetes/rbac.yaml
+  - kubernetes/controller.yaml
+  - monitoring/prometheus.yaml
+  - monitoring/alertmanager.yaml
+  - monitoring/blackbox.yaml
+configMapGenerator:   # a content hash is added to the name, so changes roll the pods
+  - name: selfheal-code
+    namespace: self-healing
+    files:
+      - controller/selfheal/__init__.py
+      - controller/selfheal/__main__.py
+      - controller/selfheal/actions.py
+      - controller/selfheal/checks.py
+      - controller/selfheal/config.py
+      - controller/selfheal/engine.py
+      - controller/selfheal/k8s.py
+      - controller/selfheal/notifier.py
+      - controller/selfheal/server.py
+      - controller/selfheal/dashboard.html
+  - name: selfheal-settings
+    namespace: self-healing
+    envs: [settings.env]
+  - name: prometheus-config
+    namespace: self-healing
+    files:
+      - monitoring/prometheus.yml
+      - monitoring/alerts.yml

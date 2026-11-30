@@ -1,0 +1,68 @@
+# Prometheus configuration of the self-healing stack.
+# Only metrics about the three sites (and the self-healing components) are kept, which
+# keeps memory and disk use small on the lab VM.
+global:
+  scrape_interval: 10s
+  evaluation_interval: 10s
+  external_labels: { project: self-healing-operations }
+
+alerting:
+  alertmanagers:
+    - static_configs: [{ targets: ["alertmanager:9093"] }]
+
+rule_files: [/etc/prometheus/alerts.yml]
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs: [{ targets: ["localhost:9090"] }]
+
+  # Kubernetes object state (Deployments, pods, Services). Reuses the kube-state-metrics that
+  # already runs in the lab's "monitoring" namespace (read only; nothing there is changed).
+  - job_name: kube-state-metrics
+    static_configs: [{ targets: ["kube-state-metrics.monitoring.svc:8080"] }]
+    metric_relabel_configs:
+      - source_labels: [namespace]
+        regex: site-.*|self-healing
+        action: keep
+
+  # Site availability: the blackbox exporter sends a real HTTP request to every site.
+  - job_name: site-http
+    metrics_path: /probe
+    params: { module: [http_2xx] }
+    static_configs:
+      - targets: ["http://web.site-a.svc.cluster.local/"]
+        labels: { site: site-a, namespace: site-a }
+      - targets: ["http://web.site-b.svc.cluster.local/"]
+        labels: { site: site-b, namespace: site-b }
+      - targets: ["http://web.site-c.svc.cluster.local/"]
+        labels: { site: site-c, namespace: site-c }
+    relabel_configs:
+      - { source_labels: [__address__], target_label: __param_target }
+      - { source_labels: [__param_target], target_label: instance }
+      - { target_label: __address__, replacement: "blackbox:9115" }
+
+  # Container CPU and memory (cAdvisor on every node), only for the site namespaces.
+  - job_name: cadvisor
+    scheme: https
+    metrics_path: /metrics/cadvisor
+    tls_config: { insecure_skip_verify: true }   # kubelet certificates are self-signed (lab)
+    authorization: { credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token }
+    kubernetes_sd_configs: [{ role: node }]
+    relabel_configs:
+      - { source_labels: [__meta_kubernetes_node_name], target_label: node }
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: container_(cpu_usage_seconds_total|memory_working_set_bytes)
+        action: keep
+      - source_labels: [namespace]
+        regex: site-.*
+        action: keep
+
+  - job_name: selfheal-controller
+    static_configs: [{ targets: ["selfheal-controller:8080"] }]
+
+  - job_name: alertmanager
+    static_configs: [{ targets: ["alertmanager:9093"] }]
+
+  - job_name: blackbox
+    static_configs: [{ targets: ["blackbox:9115"] }]
