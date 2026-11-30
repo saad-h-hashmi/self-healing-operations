@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self-Healing Operations Dashboard</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #fff; --text: #1f2937; --muted: #6b7280; --line: #e5e7eb;
+    --ok: #15803d; --warn: #b45309; --crit: #b91c1c; --rec: #1d4ed8; --fail: #7f1d1d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111418; --card: #1a1e24; --text: #e5e7eb; --muted: #9ca3af; --line: #2b313a;
+            --ok: #4ade80; --warn: #fbbf24; --crit: #f87171; --rec: #60a5fa; --fail: #fca5a5; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background: var(--bg); color: var(--text); }
+  header { padding: 18px 24px; border-bottom: 1px solid var(--line); background: var(--card);
+           display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+  h1 { font-size: 18px; margin: 0; }
+  h2 { font-size: 15px; margin: 0 0 10px; }
+  main { padding: 20px 24px; max-width: 1280px; margin: 0 auto; display: grid; gap: 18px; }
+  .muted { color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .kpis { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .kpi .v { font-size: 26px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-weight: 650; font-size: 12px;
+           letter-spacing: .03em; color: #fff; white-space: nowrap; }
+  .HEALTHY { background: var(--ok); } .WARNING { background: var(--warn); }
+  .CRITICAL { background: var(--crit); } .RECOVERING { background: var(--rec); }
+  .RECOVERY.FAILED, .FAILED { background: var(--fail); }
+  .overall { font-size: 15px; padding: 6px 16px; }
+  .site h3 { margin: 0; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
+  .site dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 10px 0 0; }
+  .site dt { color: var(--muted); } .site dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .pods { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .pod { width: 14px; height: 14px; border-radius: 3px; background: var(--ok); }
+  .pod.bad { background: var(--crit); } .pod.term { background: var(--muted); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .table-wrap { overflow-x: auto; }
+  details summary { cursor: pointer; }
+  .timeline { margin: 6px 0 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
+  .empty { color: var(--muted); padding: 8px 0; }
+  .err { color: var(--crit); font-weight: 600; }
+  code { font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="project">Self-Healing Operations</h1>
+    <div class="muted" id="meta">Connecting…</div>
+  </div>
+  <span id="overall" class="badge overall">…</span>
+</header>
+<main>
+  <section class="kpis" aria-label="Summary">
+    <div class="card kpi"><div class="muted">Open incidents</div><div class="v" id="k-open">–</div></div>
+    <div class="card kpi"><div class="muted">Detected failures</div><div class="v" id="k-total">–</div></div>
+    <div class="card kpi"><div class="muted">Recovery actions</div><div class="v" id="k-actions">–</div></div>
+    <div class="card kpi"><div class="muted">Successful recoveries</div><div class="v" id="k-ok">–</div></div>
+    <div class="card kpi"><div class="muted">Failed recoveries</div><div class="v" id="k-failed">–</div></div>
+    <div class="card kpi"><div class="muted">Email</div><div class="v" style="font-size:15px" id="k-email">–</div></div>
+  </section>
+
+  <section>
+    <h2>Sites</h2>
+    <div class="grid" id="sites"></div>
+  </section>
+
+  <section class="card">
+    <h2>Active incidents</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Incident</th><th>Site</th><th>Failure</th><th>Status</th><th>Recovery actions</th><th>Detected</th></tr></thead>
+      <tbody id="open"></tbody>
+    </table></div>
+  </section>
+
+  <section class="card">
+    <h2>Active Prometheus alerts</h2>
+    <div id="alerts"></div>
+  </section>
+
+  <section class="card">
+    <h2>Incident history</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Incident</th><th>Site</th><th>Failure</th><th>Result</th><th>Actions</th><th>Duration</th><th>Detected</th></tr></thead>
+      <tbody id="history"></tbody>
+    </table></div>
+  </section>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const time = t => t ? new Date(t * 1000).toLocaleTimeString() : "–";
+const dateTime = t => t ? new Date(t * 1000).toLocaleString() : "–";
+const statusLabel = s => s === "RECOVERY_FAILED" ? "RECOVERY FAILED" : s;
+const badge = s => `<span class="badge ${esc(statusLabel(s))}">${esc(statusLabel(s))}</span>`;
+const incBadge = i => {
+  const map = {DETECTED: i.severity === "critical" ? "CRITICAL" : "WARNING", RECOVERING: "RECOVERING",
+               RECOVERED: "HEALTHY", RESOLVED: "HEALTHY", RECOVERY_FAILED: "RECOVERY FAILED"};
+  const label = {RECOVERED: "RECOVERED", RESOLVED: "RESOLVED"}[i.status] || statusLabel(i.status);
+  return `<span class="badge ${esc(map[i.status] || "WARNING")}">${esc(label)}</span>`;
+};
+const actionsText = i => i.auto_healed ? "Kubernetes (automatic)" :
+  (i.attempts.length ? i.attempts.map(a => `${a.n}. ${esc(a.action)}: <b>${esc(a.result)}</b>`).join("<br>") : "none");
+const timeline = i => `<details><summary>${esc(i.id)}</summary><ol class="timeline">${
+  (i.timeline || []).map(t => `<li>${time(t.at)} ${esc(t.event)}</li>`).join("")}</ol></details>`;
+
+function render(d) {
+  $("project").textContent = d.project;
+  $("meta").textContent = `Last monitoring update: ${dateTime(d.last_update)} · checks every ${d.poll_interval}s`
+    + (d.dry_run ? " · DRY RUN (actions are not executed)" : "");
+  const ov = $("overall"); ov.textContent = d.overall; ov.className = "badge overall " + d.overall;
+  $("k-open").textContent = d.totals.open;
+  $("k-total").textContent = d.totals.incidents;
+  $("k-actions").textContent = d.totals.actions;
+  $("k-ok").textContent = d.totals.recovered;
+  $("k-failed").textContent = d.totals.failed;
+  $("k-email").textContent = `${d.email} (sent ${d.email_stats.sent}, suppressed ${d.email_stats.suppressed})`;
+
+  $("sites").innerHTML = d.sites.map(s => `
+    <div class="card site">
+      <h3>${esc(s.name)} ${badge(s.status)}</h3>
+      <dl>
+        <dt>Replicas</dt><dd>${s.available_replicas ?? "–"} available / ${s.spec_replicas ?? "–"} running / ${s.desired_replicas} desired</dd>
+        <dt>HTTP check</dt><dd>${s.http_ok ? "OK" : "FAILING"} (${esc(s.http_status || "no response")})</dd>
+        <dt>Managed by</dt><dd>${esc(s.managed_by)}</dd>
+        <dt>Checked</dt><dd>${time(s.checked_at)}</dd>
+        ${s.problems.length ? `<dt>Problems</dt><dd>${s.problems.map(p =>
+          `${esc(p.type)} <span class="muted">(${p.confirmations}×)</span>`).join("<br>")}</dd>` : ""}
+      </dl>
+      <div class="pods" title="pods: green = ready, red = not ready, grey = terminating">${
+        s.pods.map(p => `<span class="pod ${p.terminating ? "term" : (p.ready ? "" : "bad")}" title="${esc(p.name)} ${esc(p.phase)} ${esc(p.waiting_reason)} restarts=${p.restarts}"></span>`).join("")}</div>
+    </div>`).join("");
+
+  $("open").innerHTML = d.open_incidents.length ? d.open_incidents.map(i => `<tr>
+      <td>${timeline(i)}</td><td>${esc(i.site)}</td>
+      <td><b>${esc(i.type)}</b><br><span class="muted">${esc(i.details)}</span></td>
+      <td>${incBadge(i)}</td><td>${actionsText(i)}</td><td>${time(i.detected_at)}</td></tr>`).join("")
+    : `<tr><td colspan="6" class="empty">No active incidents.</td></tr>`;
+
+  $("alerts").innerHTML = d.active_alerts.length ? `<table><thead><tr><th>Alert</th><th>Site</th><th>Severity</th><th>Summary</th></tr></thead><tbody>${
+      d.active_alerts.map(a => `<tr><td>${esc(a.alertname)}</td><td>${esc(a.site)}</td><td>${esc(a.severity)}</td><td>${esc(a.summary)}</td></tr>`).join("")}</tbody></table>`
+    : `<div class="empty">No alerts firing.</div>`;
+
+  const closed = d.history.filter(i => i.status === "RECOVERED" || i.status === "RESOLVED");
+  $("history").innerHTML = closed.length ? closed.map(i => `<tr>
+      <td>${timeline(i)}</td><td>${esc(i.site)}</td>
+      <td><b>${esc(i.type)}</b><br><span class="muted">${esc(i.description)}</span></td>
+      <td>${incBadge(i)}${i.escalation_reason ? `<br><span class="muted">${esc(i.escalation_reason)}</span>` : ""}</td>
+      <td>${actionsText(i)}</td><td>${i.recovery_seconds ?? "–"} s</td><td>${dateTime(i.detected_at)}</td></tr>`).join("")
+    : `<tr><td colspan="7" class="empty">No incidents recorded yet.</td></tr>`;
+}
+
+async function refresh() {
+  try {
+    const r = await fetch("api/status", {cache: "no-store"});
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    render(await r.json());
+  } catch (e) {
+    $("meta").innerHTML = `<span class="err">Cannot reach the controller (${esc(e.message)}). Retrying…</span>`;
+  }
+}
+refresh();
+setInterval(refresh, 5000);
+</script>
+</body>
+</html>
