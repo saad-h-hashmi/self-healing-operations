@@ -17,7 +17,7 @@ Extension of the instructor-assigned repository
 | 7. Testing | ✅ done | 33/33 unit tests; live T1–T6: 8/8 pass |
 | 8. Documentation | ✅ done | README + 9 documents in `docs/` |
 | 9. Final review | ✅ done | code, security, RBAC, secrets scan |
-| 10. GitHub | ⏳ waiting for `gh auth login` | new repository under the student's account |
+| 10. GitHub | ✅ done | <https://github.com/saad-h-hashmi/self-healing-operations> (public; upload verified: 108/108 files, same commit) |
 
 ## Definition of done
 
@@ -45,9 +45,9 @@ Extension of the instructor-assigned repository
 - [x] Viva preparation completed
 - [x] Security review completed
 - [x] No secrets committed
-- [ ] GitHub repository created under the student's account
-- [ ] Complete modified project uploaded
-- [ ] Final GitHub URL provided
+- [x] GitHub repository created under the student's account
+- [x] Complete modified project uploaded (verified)
+- [x] Final GitHub URL provided: <https://github.com/saad-h-hashmi/self-healing-operations>
 - [x] Remaining limitations clearly explained ([SELF_HEALING.md §7](docs/SELF_HEALING.md#7-limitations), [TEST_REPORT.md §7](docs/TEST_REPORT.md#7-not-tested--environment-limitations))
 
 ## Implemented features
@@ -104,4 +104,4 @@ missing, port 6443 occupied by the previous lab's load balancer, little disk spa
 
 ## Final completion status
 
-All phases are complete and verified; see the GitHub URL below once published.
+All phases are complete and verified. Repository: <https://github.com/saad-h-hashmi/self-healing-operations>. The instructor's repository was not modified (its latest commit is still `90d278c`).
